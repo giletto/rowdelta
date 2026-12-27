@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rowdelta"
+version = "0.1.0"
+description = "Reconcile trade fills against order-level settlements using exact integer arithmetic."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+rowdelta = "rowdelta.cli:main"
+
+[tool.setuptools]
+packages = ["rowdelta"]
+
+[tool.setuptools.package-data]
+rowdelta = ["report.css"]
+
+[tool.ruff]
+line-length = 100
