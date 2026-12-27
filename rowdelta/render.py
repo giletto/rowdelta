@@ -119,8 +119,8 @@ def _section(report: Report, kind: str) -> str:
     return f"<section>{heading}{table}</section>"
 
 
-def html_report(report: Report) -> str:
-    css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
+def report_body(report: Report) -> str:
+    """Shared report fragment for the interactive demo and standalone HTML."""
     counts = report.counts
     stats = "".join(
         f'<div class="{kind}"><dt>{label}</dt><dd>{counts[kind]:,}</dd></div>'
@@ -135,6 +135,17 @@ def html_report(report: Report) -> str:
     if not sections:
         summary = "All orders match." if counts["orders"] else "No orders in either file."
         sections = f"<section><h2>{summary}</h2></section>"
+    return f"""<p><b>{escape(report.fills)}</b> ({counts["fills"]:,} fills) <span>·</span>
+<b>{escape(report.settlements)}</b> ({counts["settlements"]:,} settlements) <span>·</span>
+{counts["orders"]:,} orders reviewed</p>
+<dl>{stats}</dl>
+<div class="bar" aria-hidden="true">{bar}</div>
+{_cash(report)}{sections}
+<footer>Order totals use half-even rounding to two decimal places. Counts include all orders.</footer>"""
+
+
+def html_report(report: Report) -> str:
+    css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -147,11 +158,5 @@ def html_report(report: Report) -> str:
 <body><main>
 <header class="masthead"><strong><i aria-hidden="true"></i>rowdelta</strong> Trade operations</header>
 <h1>Settlement reconciliation</h1>
-<p><b>{escape(report.fills)}</b> ({counts["fills"]:,} fills) <span>·</span>
-<b>{escape(report.settlements)}</b> ({counts["settlements"]:,} settlements) <span>·</span>
-{counts["orders"]:,} orders reviewed</p>
-<dl>{stats}</dl>
-<div class="bar" aria-hidden="true">{bar}</div>
-{_cash(report)}{sections}
-<footer>Order totals use half-even rounding to two decimal places. Counts include all orders.</footer>
+{report_body(report)}
 </main></body></html>"""

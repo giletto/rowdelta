@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#faf8ef">
+    <meta name="description" content="Edit a synthetic settlement book and reconcile unsorted partial fills in your browser with Python, SQLite and exact integer arithmetic.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; img-src data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>Rowdelta · Settlement reconciliation</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./report.css">
+    <link rel="stylesheet" href="./demo.css">
+    <script type="module" src="./demo.js"></script>
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <strong><i aria-hidden="true"></i>rowdelta</strong>
+        <a href="https://github.com/giletto/rowdelta">Source on GitHub ↗</a>
+      </header>
+      <h1>Settlement reconciliation</h1>
+      <div class="tools">
+        <div class="actions">
+          <button class="primary" id="correct" disabled>Fix the €0.05 discrepancy</button>
+          <button id="edit" disabled>Edit CSVs</button>
+          <button id="reset" hidden>Reset example</button>
+          <button id="export" disabled>Export ↓</button>
+        </div>
+        <p id="status" role="status">Example book · Starting Python and SQLite in this tab…</p>
+        <a id="reload" href="./" hidden>Reload the demo</a>
+        <noscript>Enable JavaScript to edit the example or export a report.</noscript>
+      </div>
+      <div id="report">{{report}}</div>
+      <p class="credit">Processed in this tab · <a href="runtime.html" target="_blank" rel="noopener">Runtime and licenses</a></p>
+    </main>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="inputs" autocomplete="off">
+        <header>
+          <h2 id="editor-title">Input ledgers</h2>
+          <button class="close" type="button" aria-label="Close editor">Close</button>
+        </header>
+        <p>Paste CSV or load a UTF-8 file up to 128 KiB per ledger. Keep the headers.
+          Use synthetic data. Your edits stay in this tab.</p>
+        <div class="field">
+          <label for="fills">Fills</label>
+          <label class="file">Load fills CSV<input type="file" accept=".csv,text/csv" data-for="fills"></label>
+        </div>
+        <textarea id="fills" wrap="off" rows="6" spellcheck="false" required>{{fills}}</textarea>
+        <div class="field">
+          <label for="settlements">Settlements</label>
+          <label class="file">Load settlements CSV<input type="file" accept=".csv,text/csv" data-for="settlements"></label>
+        </div>
+        <textarea id="settlements" wrap="off" rows="6" spellcheck="false" required>{{settlements}}</textarea>
+        <p id="error" role="alert"></p>
+        <div class="actions">
+          <button class="primary" id="apply">Reconcile</button>
+          <button type="reset">Use example files</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="downloads" aria-labelledby="export-title">
+      <header>
+        <h2 id="export-title">Export report</h2>
+        <button class="close" aria-label="Close export options">Close</button>
+      </header>
+      <p>HTML and JSON include up to ten examples per category. JSONL contains every break, one per line.</p>
+      <div class="actions">
+        <button class="primary" data-format="html">HTML report</button>
+        <button data-format="json">JSON summary</button>
+        <button data-format="jsonl">JSONL breaks</button>
+      </div>
+    </dialog>
+  </body>
+</html>

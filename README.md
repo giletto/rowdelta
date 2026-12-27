@@ -1,5 +1,7 @@
 # Rowdelta
 
+**[Try the live reconciliation](https://giletto.github.io/rowdelta/)** · [Example CSVs](examples/) · [Comparison engine](rowdelta/compare.py)
+
 Reconcile an execution log against an order-level settlement file, even when the
 fills arrive out of order. A **break** is an order that disagrees across the
 two files or appears on only one side.
@@ -10,6 +12,19 @@ absolute differences is 604.80. Looking only at the final balance hides how
 much of the discrepancy cancels out.
 
 ![Example reconciliation showing eight matches, five breaks, separate EUR and USD cash totals and order-level comparisons](docs/settlement.png)
+
+## Try it in your browser
+
+Select **Fix the €0.05 discrepancy**. The London order now matches, but the
+New York order with the same ID still fails. Open **Edit CSVs** to change
+the ledger yourself. **Export** saves the result in any of the three report
+formats below. The example remains readable while the browser starts Python.
+
+The demo uses the same SQLite queries, arithmetic and HTML renderer as the
+CLI. A worker runs Python through [Pyodide](https://giletto.github.io/rowdelta/runtime.html)
+so there is no server receiving CSVs. Its temporary filesystem lives in memory.
+Use synthetic data up to 128 KiB per file. Reloading clears your changes.
+Use the CLI for larger inputs.
 
 ## Run the example
 
@@ -167,3 +182,28 @@ To repeat the larger run, use `python3 benchmarks/run.py --orders 1000000`.
 The larger run used about 1.14 MiB more peak resident memory while processing
 ten times as many orders. The temporary index still grows with input size.
 Runtime and memory vary with disk, cache state, build and data distribution.
+
+## Build the browser demo
+
+The site builder verifies the runtime and license files against pinned SHA-256
+digests before packaging them alongside the application. The first build needs
+network access. Playwright is only required for browser tests.
+
+```sh
+python3 demo/build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/site
+```
+
+Open [the local demo](http://127.0.0.1:8000/). To run the tests in a separate
+virtual environment, use the following commands.
+
+```sh
+python3 -m pip install playwright==1.66.1
+python3 -m playwright install chromium
+python3 demo/check_site.py
+```
+
+The checks serve the build under a subpath, compare all three downloads with
+native Python, and exercise input errors, offline editing and narrow layouts.
+Set `DEMO_URL=https://giletto.github.io/rowdelta/` to test the public deployment.
+Only a passing push to the original main branch publishes the site.
